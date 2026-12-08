@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtClassOrObject
+import org.jetbrains.kotlin.psi.KtConstructorDelegationCall
 import org.jetbrains.kotlin.psi.KtExperimentalApi
 import org.jetbrains.kotlin.psi.KtFunction
 import org.jetbrains.kotlin.psi.KtNamedDeclaration
@@ -54,6 +55,11 @@ internal class UnnecessaryOptInAnnotationCollector(private val session: KaSessio
     override fun visitReferenceExpression(expression: KtReferenceExpression) {
         foundMarkers += expression.referenceMarkers()
         super.visitReferenceExpression(expression)
+    }
+
+    override fun visitConstructorDelegationCall(call: KtConstructorDelegationCall) {
+        call.calleeExpression?.let { foundMarkers += it.referenceMarkers() }
+        super.visitConstructorDelegationCall(call)
     }
 
     override fun visitTypeReference(typeReference: KtTypeReference) {
