@@ -37,6 +37,7 @@ internal class ConvertTwoComparisonsToRangeCheckPair(expression: KtBinaryExpress
                     isMinExclusive = low.isStrict,
                     max = max,
                     isMaxExclusive = high.isStrict,
+                    isInverse = isInverse,
                 )
             } else {
                 null
