@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+### Changed detection
+
+- `intellij-kotlin-probable-bugs`: `ArrayInDataClass`: reports an array property in a value class only when the language feature `CustomEqualsInValueClasses` is enabled, as IntelliJ IDEA does. In a value class, a typed `equals(other: A)` with `hashCode` now also counts as custom equality, so the class is not reported. No option keeps the old findings.
+- `intellij-kotlin-redundant-constructs`: `UnnecessaryOptInAnnotation`: does not report an opt-in that a `super(...)` or `this(...)` call of a secondary constructor needs, for example a call of an opt-in constructor or of an opt-in function in its arguments. No option keeps the old findings.
+- `intellij-kotlin-style-issues`: `ConvertTwoComparisonsToRangeCheck`: does not report two comparisons of a `Float` or a `Double` joined with `||`, for example `x < 0.0 || x > 1.0`, because `x !in 0.0..1.0` is also `true` for `NaN`. No option keeps the old findings.
+
 ## 0.4.1
 
 ### Distribution
