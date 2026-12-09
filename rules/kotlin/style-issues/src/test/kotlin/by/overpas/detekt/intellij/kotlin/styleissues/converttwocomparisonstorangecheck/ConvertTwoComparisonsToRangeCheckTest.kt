@@ -137,6 +137,50 @@ class ConvertTwoComparisonsToRangeCheckTest {
     }
 
     @Test
+    fun `two comparisons of a float joined with and are reported`() {
+        val code = """
+            fun check(x: Float): Boolean = x >= 0f && x <= 1f
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(1, findings.size)
+    }
+
+    @Test
+    fun `two comparisons of a double joined with or pass`() {
+        val code = """
+            fun check(x: Double): Boolean = x < 0.0 || x > 1.0
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `two comparisons of a double with int constants joined with or pass`() {
+        val code = """
+            fun check(x: Double): Boolean = x < 0 || x > 10
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `two comparisons of a float joined with or pass`() {
+        val code = """
+            fun check(x: Float): Boolean = x < 0f || x > 1f
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
     fun `two comparisons of an int with double constants pass`() {
         val code = """
             fun foo(bar: Int) = bar >= 0.0 && 10.0 >= bar

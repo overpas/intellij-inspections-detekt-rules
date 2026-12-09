@@ -7,10 +7,11 @@ import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtParameter
 
+context(session: KaSession)
 internal fun KtClass.arrayInDataClassKind(): String? =
     when {
         isData() -> "data class"
-        isValue() -> "value class"
+        ArrayInDataClassEquality(session, this).isValueClassWithCustomEquals -> "value class"
         else -> null
     }
 
@@ -23,12 +24,8 @@ internal fun KtClass.arrayInDataClassParameters(): List<KtParameter> =
             .filterIsInstance<KaNamedFunctionSymbol>()
             .filter { it.modality != KaSymbolModality.ABSTRACT && it.typeParameters.isEmpty() }
             .toList()
-        val isEqualsOverridden = functions.any { function ->
-            function.name.asString() == "equals" &&
-                function.returnType.isBooleanType &&
-                function.valueParameters.singleOrNull()
-                    ?.run { returnType.isAnyType && returnType.isMarkedNullable } == true
-        }
+        val equality = ArrayInDataClassEquality(session, this@arrayInDataClassParameters)
+        val isEqualsOverridden = functions.any { equality.isEquals(it) }
         val isHashCodeOverridden = functions.any { function ->
             function.name.asString() == "hashCode" &&
                 function.valueParameters.isEmpty() &&

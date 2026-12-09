@@ -8,4 +8,5 @@ internal data class ConvertTwoComparisonsToRangeCheckBounds(
     val isMinExclusive: Boolean,
     val max: KtExpression,
     val isMaxExclusive: Boolean,
+    val isInverse: Boolean,
 )

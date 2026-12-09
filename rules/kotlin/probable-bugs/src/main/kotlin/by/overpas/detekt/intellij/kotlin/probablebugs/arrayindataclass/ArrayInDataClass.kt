@@ -20,8 +20,10 @@ class ArrayInDataClass(config: Config) :
 
     override fun visitClass(klass: KtClass) {
         super.visitClass(klass)
-        val kind = klass.arrayInDataClassKind() ?: return
-        analyze(klass) { klass.arrayInDataClassParameters() }.forEach { parameter ->
+        val (kind, parameters) = analyze(klass) {
+            klass.arrayInDataClassKind()?.let { it to klass.arrayInDataClassParameters() }
+        } ?: return
+        parameters.forEach { parameter ->
             report(
                 Finding(
                     Entity.from(parameter),

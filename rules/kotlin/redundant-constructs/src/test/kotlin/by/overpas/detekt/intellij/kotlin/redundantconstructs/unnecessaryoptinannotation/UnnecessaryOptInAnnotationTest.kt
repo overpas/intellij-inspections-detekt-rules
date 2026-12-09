@@ -391,4 +391,232 @@ class UnnecessaryOptInAnnotationTest {
 
         assertEquals(0, findings.size)
     }
+
+    @Test
+    fun `an opt-in used by an argument of a super constructor call passes`() {
+        val code = """
+            @RequiresOptIn
+            annotation class Marker
+
+            @Marker
+            fun value(): Int = 0
+
+            open class Foo(value: Int)
+
+            class Bar : Foo {
+                @OptIn(Marker::class)
+                constructor() : super(value())
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `an opt-in on a class used by a super constructor call passes`() {
+        val code = """
+            @RequiresOptIn
+            annotation class Marker
+
+            open class Foo @Marker constructor()
+
+            @OptIn(Marker::class)
+            class Bar : Foo {
+                constructor() : super()
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `a file opt-in used by a super constructor call passes`() {
+        val code = """
+            @file:OptIn(Marker::class)
+
+            @RequiresOptIn
+            annotation class Marker
+
+            open class Foo @Marker constructor()
+
+            class Bar : Foo {
+                constructor() : super()
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `an opt-in used by an implicit super constructor call passes`() {
+        val code = """
+            @RequiresOptIn
+            annotation class Marker
+
+            open class Foo @Marker constructor()
+
+            class Bar : Foo {
+                @OptIn(Marker::class)
+                constructor()
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `an opt-in on a constructor that calls an unmarked overload of the super constructor is reported`() {
+        val code = """
+            @RequiresOptIn
+            annotation class Marker
+
+            open class Foo {
+                constructor()
+
+                @Marker
+                constructor(value: Int)
+            }
+
+            class Bar : Foo {
+                @OptIn(Marker::class)
+                constructor() : super()
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(1, findings.size)
+    }
+
+    @Test
+    fun `an unused marker of an opt-in on a constructor that calls a marked super constructor is reported`() {
+        val code = """
+            @RequiresOptIn
+            annotation class Marker
+
+            @RequiresOptIn
+            annotation class UnusedMarker
+
+            open class Foo @Marker constructor()
+
+            class Bar : Foo {
+                @OptIn(Marker::class, UnusedMarker::class)
+                constructor() : super()
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(1, findings.size)
+    }
+
+    @Test
+    fun `an opt-in used by a super constructor call passes`() {
+        val code = """
+            @RequiresOptIn
+            annotation class Marker
+
+            open class Foo @Marker constructor()
+
+            class Bar : Foo {
+                @OptIn(Marker::class)
+                constructor() : super()
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `an opt-in used by a this constructor call passes`() {
+        val code = """
+            @RequiresOptIn
+            annotation class Marker
+
+            class Foo @Marker constructor(value: Int) {
+                @OptIn(Marker::class)
+                constructor() : this(0)
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `an opt-in used by a call of a secondary super constructor passes`() {
+        val code = """
+            @RequiresOptIn
+            annotation class Marker
+
+            open class Foo {
+                @Marker
+                constructor(value: Int)
+            }
+
+            class Bar : Foo {
+                @OptIn(Marker::class)
+                constructor() : super(0)
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `an opt-in used by a call of a secondary this constructor passes`() {
+        val code = """
+            @RequiresOptIn
+            annotation class Marker
+
+            class Foo {
+                @Marker
+                constructor(value: Int)
+
+                @OptIn(Marker::class)
+                constructor() : this(0)
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `an opt-in used in the body of a constructor with an unresolved super call passes`() {
+        val code = """
+            @RequiresOptIn
+            annotation class Marker
+
+            @Marker
+            fun marked() {}
+
+            open class Foo(value: Int)
+
+            class Bar : Foo {
+                @OptIn(Marker::class)
+                constructor() : super("invalid") {
+                    marked()
+                }
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
 }

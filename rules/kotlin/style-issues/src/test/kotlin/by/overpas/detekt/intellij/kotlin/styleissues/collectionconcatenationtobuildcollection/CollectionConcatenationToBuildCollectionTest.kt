@@ -178,6 +178,73 @@ class CollectionConcatenationToBuildCollectionTest {
     }
 
     @Test
+    fun `a concatenation of lists transformed with callable references is reported`() {
+        val code = """
+            fun transform(v: Int) = v + 1
+
+            fun digits(v: Int) = listOf(v, v)
+
+            fun main() {
+                val list = listOf(1, 1, 2, 3, 5, 8)
+                val a = list.map(::transform) + list.flatMap(::digits) + list.map(transform = ::transform) + 42
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(1, findings.size)
+    }
+
+    @Test
+    fun `a concatenation of a set and lists transformed with callable references is reported`() {
+        val code = """
+            fun transform(v: Int) = v + 1
+
+            fun digits(v: Int) = listOf(v, v)
+
+            fun main() {
+                val list = listOf(1, 2)
+                val a = setOf(1, 2) + list.map(::transform) + list.flatMap(::digits)
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(1, findings.size)
+    }
+
+    @Test
+    fun `a concatenation of lists transformed with arguments in parentheses is reported`() {
+        val code = """
+            fun transform(v: Int) = v + 1
+            fun transformIndexed(i: Int, v: Int) = i + v
+            fun nullable(v: Int): Int? = v
+            fun isOdd(v: Int) = v % 2 == 1
+
+            fun main() {
+                val list = listOf(1, 2)
+                val f: (Int) -> Int = { it * 2 }
+                val a = list.mapNotNull(::nullable) +
+                        list.mapIndexed(::transformIndexed) +
+                        list.filter(::isOdd) +
+                        list.filterNot(::isOdd) +
+                        list.map({ it + 1 }) +
+                        list.map(f) +
+                        list.map<Int, Int>(::transform) +
+                        list.map(/* comment */ ::transform) +
+                        list.map(::transform,) +
+                        list.map(
+                            ::transform
+                        )
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(1, findings.size)
+    }
+
+    @Test
     fun `a single concatenation passes`() {
         val code = """
             fun test(set1: Set<String>, set2: Set<String>) {

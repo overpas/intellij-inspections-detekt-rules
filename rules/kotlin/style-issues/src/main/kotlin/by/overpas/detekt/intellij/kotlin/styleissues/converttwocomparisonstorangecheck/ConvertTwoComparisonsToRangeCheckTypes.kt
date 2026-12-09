@@ -1,5 +1,6 @@
 package by.overpas.detekt.intellij.kotlin.styleissues.converttwocomparisonstorangecheck
 
+import by.overpas.detekt.intellij.kotlin.styleissues.converttwocomparisonstorangecheck.ConvertTwoComparisonsToRangeCheckKind.FLOATING
 import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.KtBinaryExpression
@@ -14,6 +15,8 @@ internal class ConvertTwoComparisonsToRangeCheckTypes(
         get() = analyze(expression) {
             val valueType = bounds.value.expressionType?.run {
                 lowerBoundIfFlexible().takeIf { it.isSubtypeOf(StandardClassIds.Comparable) }
+            }?.takeUnless { type ->
+                bounds.isInverse && ConvertTwoComparisonsToRangeCheckKind.from(type) == FLOATING
             }
             val min = valueType?.let { ConvertTwoComparisonsToRangeCheckOperand(this, bounds.min, it) }
             val max = valueType?.let { ConvertTwoComparisonsToRangeCheckOperand(this, bounds.max, it) }

@@ -177,6 +177,21 @@ class ReplaceWithImportAliasTest {
     }
 
     @Test
+    fun `a type imported under its own name passes`() {
+        val code = """
+            import kotlin.String as String
+
+            fun foo(
+                a: String
+            ) {}
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
     fun `a qualified name of another declaration with the same short name passes`() {
         val code = """
             package foo

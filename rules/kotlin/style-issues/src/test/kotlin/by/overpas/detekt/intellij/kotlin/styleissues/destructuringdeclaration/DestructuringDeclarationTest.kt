@@ -148,6 +148,23 @@ class DestructuringDeclarationTest {
     }
 
     @Test
+    fun `a local variable with components named after keywords is reported with non-parameter cases`() {
+        val sut = DestructuringDeclaration(TestConfig("areNonParameterCasesReported" to true))
+        val code = """
+            data class Keywords(val `in`: Int, val `fun`: Int)
+
+            fun sum(kw: Keywords): Int {
+                val k = kw
+                return k.`in` + k.`fun`
+            }
+        """.trimIndent()
+
+        val findings = sut.lintWithContext(environment, code)
+
+        assertEquals(1, findings.size)
+    }
+
+    @Test
     fun `a local variable with two used components passes`() {
         val code = """
             data class XY(val x: Int, val y: Int)
